@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Forever Market</title>
+<style>
+:root{color-scheme:light;--bg:#f6f6f4;--surface-1:#ffffff;--surface-2:#efefec;--line:#dedcd6;--grid:#ecebe7;
+ --text-primary:#191919;--text-secondary:#666666;--accent:#1b64be;--series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--series-4:#f2a600;
+ --good:#006c10;--bad:#b42d2e;--warn-bg:#fff4d6;--q0:#9d9d9d;--q1:#8a8a8a;--q2:#1eab00;--q3:#0070dd;--q4:#a335ee;--q5:#ff8000}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121212;--surface-1:#191919;--surface-2:#242424;--line:#333;--grid:#262626;
+ --text-primary:#efefef;--text-secondary:#9c9c9c;--accent:#6aabf1;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;
+ --good:#3ccf55;--bad:#ff7a7a;--warn-bg:#3a3010;--q2:#3ccf55;--q3:#4ea4ff;--q4:#c27bff}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text-primary)}
+button,input,select{font:inherit;color:inherit}
+input,select{background:var(--surface-1);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+button{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;padding:12px 16px;background:var(--surface-1);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}
+header .asof{color:var(--text-secondary);font-size:13px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{border:none;background:none;padding:6px 10px;border-radius:6px;color:var(--text-secondary)}
+nav button.on{background:var(--surface-2);color:var(--text-primary);font-weight:600}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.muted{color:var(--text-secondary)}
+.small{font-size:12.5px}
+.note{background:var(--warn-bg);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--text-secondary);font-size:12.5px;white-space:nowrap;cursor:default}
+th.sort{cursor:pointer}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surface-2)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.qdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--surface-2);border-radius:8px;padding:8px 10px}
+.tile b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--text-secondary)}
+.chart{position:relative;margin:6px 0 14px}
+.chart h3{font-size:13.5px;margin:0 0 4px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--text-secondary);margin-bottom:2px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;z-index:3;display:none}
+.sugg{position:absolute;top:calc(100% + 4px);left:0;z-index:4;background:var(--surface-1);border:1px solid var(--line);border-radius:8px;max-height:320px;overflow:auto;width:min(480px,92vw);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.sugg div{padding:6px 10px;cursor:pointer}.sugg div:hover,.sugg div.on{background:var(--surface-2)}
+.skill{font-variant-numeric:tabular-nums;font-size:12.5px}
+.skill .o{color:#d96a1f}.skill .y{color:#b58a00}.skill .g{color:#1f9a38}.skill .x{color:var(--text-secondary)}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;background:var(--surface-2);color:var(--text-secondary);margin-left:4px}
+.recipe{border-top:1px solid var(--grid);padding:10px 0}
+.recipe:first-child{border-top:none}
+.lock{max-width:380px;margin:12vh auto;text-align:center}
+.lock input{width:100%;margin:10px 0}
+.err{color:var(--bad);min-height:20px}
+details summary{cursor:pointer;color:var(--accent)}
+.hide{display:none!important}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.scard{background:var(--surface-2);border-radius:8px;padding:8px 10px;cursor:pointer;border:2px solid transparent}
+.scard.on{border-color:var(--accent)}
+.scard b{font-size:17px;font-variant-numeric:tabular-nums}.scard span{font-size:12px;color:var(--text-secondary)}
+.scard svg{display:block;width:100%;height:44px;margin-top:4px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mob{display:none}
+.nw{white-space:nowrap}
+@media (max-width:640px){th.opt,td.opt{display:none}.mob{display:block}.wrap{padding:8px 8px 40px}.card{padding:12px 10px}th,td{padding:6px 5px}th,th.num{white-space:normal}header{padding:10px 12px}nav button{padding:6px 8px}}
+</style>
+</head>
+<body>
+<div id="lock" class="lock">
+  <h1>Forever Market</h1>
+  <p class="muted">Horde auction house, EU Normal. Prices, history and recipes.</p>
+  <form id="lockForm"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
+  <label class="small muted"><input type="checkbox" id="remember" checked> Remember on this device</label><br><br>
+  <button class="primary" type="submit">Open</button></form>
+  <p class="err" id="lockErr"></p>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <h1>Forever Market</h1><span class="asof" id="asof"></span>
+  <nav id="tabs">
+    <button data-tab="market" class="on">Market</button>
+    <button data-tab="trends">Trends</button>
+    <button data-tab="plays">Plays</button>
+    <button data-tab="recipes">Recipes</button>
+    <button data-tab="deals">Deals</button>
+  </nav>
+</header>
+<div class="wrap">
+
+<section id="tab-market">
+  <div class="card">
+    <div class="row" style="position:relative">
+      <input id="search" placeholder="Search an item, e.g. Thorium Bar" style="flex:1;min-width:240px" autocomplete="off">
+      <div id="sugg" class="sugg hide"></div>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">Prices are what the auction house listed, read hourly from Blizzard. "Sold a day" is an estimate: units that left the auction house before they could run out. It also counts auctions their sellers took back to relist, so treat it as the most that sells, not what surely sells. Always check the auction house before you buy.</p>
+  </div>
+  <div id="itemView"></div>
+</section>
+
+<section id="tab-trends" class="hide">
+  <div class="card"><h2 style="font-size:16px;margin:0 0 6px">Market index</h2>
+  <p class="small muted" style="margin:0 0 8px">Every item that sells most days, each against its own usual price, weighted by the gold it trades a day (like a stock index; no single item counts for more than a tenth). 100 = the first 7 days of history. It uses each day's last reading, so every day is read at the same moment. Dashed lines: patches and hotfixes (hover for what changed).</p>
+  <div id="tMarket"><p class="muted">Loading...</p></div></div>
+  <div class="card"><h2 style="font-size:16px;margin:0 0 6px">Groups</h2>
+  <p class="small muted" style="margin:0 0 8px">Big number: against the first 7 days. Small: the last 7 days. Click a group for its full chart.</p>
+  <div id="tSectors" class="sgrid"></div><div id="tSector"></div></div>
+  <div class="card"><h2 style="font-size:16px;margin:0 0 6px">Who is buying: materials by item level</h2>
+  <p class="small muted" style="margin:0 0 8px">The share of all trade goods sold, by the item's level. As the server levels up, high-level materials take a bigger share, and low-level ones get scarcer.</p>
+  <div id="tTiers"></div></div>
+  <div class="card"><h2 style="font-size:16px;margin:0 0 6px">Biggest moves</h2>
+  <p class="small muted" style="margin:0 0 8px" id="tMoversNote"></p>
+  <div id="tMovers"></div></div>
+  <div class="card"><h2 style="font-size:16px;margin:0 0 6px">Days of supply</h2>
+  <p class="small muted" style="margin:0 0 8px">How many days what is listed would last at the rate it sells. Piling up (more days) often comes before a fall; emptying (fewer days) before a rise. A hint, not a promise.</p>
+  <div id="tSupply"></div></div>
+  <div class="card"><h2 style="font-size:16px;margin:0 0 6px">Best hours</h2>
+  <div id="tHours"></div></div>
+</section>
+
+<section id="tab-plays" class="hide">
+  <div class="card">
+    <div class="row">
+      <select id="pProf"></select>
+      <label>My skill <input id="pSkill" type="number" min="0" max="300" style="width:76px" placeholder="any"></label>
+      <label>Sold a day at least <input id="pSold" type="number" min="0" step="0.5" value="1" style="width:70px"></label>
+      <label><input type="checkbox" id="pKnown"> Only recipes I ticked</label>
+      <label><input type="checkbox" id="pNoPattern"> No pattern needed</label>
+      <label><input type="checkbox" id="pVendMats"> Materials from vendors only</label>
+      <label title="Every recipe priced as if you sell what you make to a vendor: sure money at once, no auction house wait"><input type="checkbox" id="pVendSell"> Sell to a vendor</label>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">Materials: vendor price if a vendor sells them, else the cheaper of today's lowest and the usual price. Sale: the lower of today's lowest and the usual price, minus the 5% auction cut, or the vendor price if that is more. Prices are for one craft: a recipe that makes 2 sells 2. Click a row for the calculator.</p>
+  </div>
+  <div id="calc"></div>
+  <div class="card"><div id="playsTable"></div></div>
+</section>
+
+<section id="tab-recipes" class="hide">
+  <div class="card">
+    <div class="row">
+      <select id="rProf"></select>
+      <input id="rSearch" placeholder="Recipe, item or faction" style="flex:1;min-width:200px">
+      <label>Skill <input id="rFrom" type="number" min="0" max="300" style="width:70px" placeholder="from"></label>
+      <input id="rTo" type="number" min="0" max="300" style="width:70px" placeholder="to">
+      <select id="rLearn"><option value="">Any way to learn</option><option value="trainer">Trainer</option><option value="pattern">Pattern</option><option value="vendor">Pattern from a vendor</option><option value="rep">Needs reputation</option><option value="favor">Merchant's Favor (Durotar camp)</option><option value="unknown">Source unknown</option></select>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">Skill colours: <span class="skill"><span class="o">orange</span> (always a point) · <span class="y">yellow</span> · <span class="g">green</span> · <span class="x">grey</span> (no points)</span>. Sources are tagged: <b>game</b> (the game's own data), <b>questie</b>, <b>skillup</b>, <b>community</b> (wow-professions.com), <b>seen</b> (seen in game).</p>
+  </div>
+  <div class="card"><div id="recipeList"></div></div>
+</section>
+
+<section id="tab-deals" class="hide">
+  <div class="card"><h2 style="font-size:16px;margin:0 0 6px">Cheap right now</h2>
+  <p class="small muted" style="margin:0 0 8px">Listed at least 30% under its usual price (the median day price of the last 14 days), and it sells at least once a day. A dip can be the start of a fall: buy only what you will use or can sell.</p>
+  <div id="dealsCheap"></div></div>
+  <div class="card"><h2 style="font-size:16px;margin:0 0 6px">Cheaper at the goblin auction house</h2>
+  <p class="small muted" style="margin:0 0 8px">Listed at Booty Bay / Gadgetzan / Everlook below what it usually fetches on the Horde house after the 5% cut, by 5 silver or more. The goblin house's own cut is higher; the gap shown is buy there, sell here.</p>
+  <div id="dealsNeutral"></div></div>
+</section>
+
+<p class="small muted" id="credits"></p>
+</div>
+</div>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+let KEY, META, NOW, ITEMS, REC;
+const HIST = {};
+
+// ---------------------------------------------------------------- unlock and load
+async function deriveKey(pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(META.salt), iterations: META.rounds, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+async function openFile(name, key = KEY) {
+  const r = await fetch("data/" + name + "?v=" + META.made);
+  if (!r.ok) throw new Error(name + ": HTTP " + r.status);
+  const buf = await r.arrayBuffer();
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
+  const text = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return text;
+}
+async function tryKey(key) { try { return (await openFile("check.bin", key)) === "ok"; } catch (e) { return false; } }
+const STORE = () => "fm-key-" + META.salt;
+async function start() {
+  META = await (await fetch("data/meta.json", { cache: "no-store" })).json();
+  const saved = localStorage.getItem(STORE());
+  if (saved) {
+    const k = await crypto.subtle.importKey("raw", b64(saved), "AES-GCM", true, ["decrypt"]);
+    if (await tryKey(k)) { KEY = k; return load(); }
+    localStorage.removeItem(STORE());
+  }
+  $("#lockForm").onsubmit = async (e) => {
+    e.preventDefault();
+    $("#lockErr").textContent = "Checking...";
+    const k = await deriveKey($("#pw").value.trim());
+    if (!(await tryKey(k))) { $("#lockErr").textContent = "That password doesn't open it."; return; }
+    KEY = k;
+    if ($("#remember").checked) localStorage.setItem(STORE(), btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw", k)))));
+    load();
+  };
+}
+async function load() {
+  $("#lock").innerHTML = '<p class="muted">Opening the data...</p>';
+  const [now, items, rec] = await Promise.all(["now.bin", "items.bin", "recipes.bin"].map((f) => openFile(f).then(JSON.parse)));
+  NOW = now; ITEMS = items.items; REC = rec;
+  $("#lock").classList.add("hide"); $("#app").classList.remove("hide");
+  const ago = Math.round((Date.now() / 1000 - NOW.t) / 60);
+  $("#asof").textContent = "Horde prices read " + new Date(NOW.t * 1000).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + " (" + (ago < 90 ? ago + " min" : Math.round(ago / 60) + " h") + " ago) · history since " + dayName(NOW.first);
+  $("#credits").innerHTML = "Data: Blizzard auction API (hourly). Recipes: " + REC.credits.map(esc).join("; ") + "; vendor facts from wow-professions.com. Game build " + esc(REC.build) + ".";
+  setupTabs(); setupMarket(); setupPlays(); setupRecipes(); renderDeals();
+  const want = decodeURIComponent((location.hash.match(/item=(\d+)/) || [])[1] || "");
+  if (want) showItem(+want);
+}
+start().catch((e) => { $("#lockErr").textContent = "Could not load: " + e.message; });
+
+// ---------------------------------------------------------------- helpers
+function money(c, plain) {
+  if (c == null || isNaN(c)) return "–";
+  const neg = c < 0; c = Math.round(Math.abs(c));
+  const g = Math.floor(c / 10000), s = Math.floor((c % 10000) / 100), k = c % 100;
+  const t = g ? g + "g " + String(s).padStart(2, "0") + "s" : s ? s + "s " + String(k).padStart(2, "0") + "c" : k + "c";
+  return (neg ? "−" : "") + t;
+}
+const nf = (n, d = 0) => (n == null ? "–" : Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 }));
+const dayName = (d) => new Date(d * 86400000).toLocaleDateString([], { day: "numeric", month: "short" });
+const item = (id) => ITEMS[id] || ["item " + id, 1, 0];
+const iname = (id) => item(id)[0];
+const qcol = (id) => "var(--q" + (item(id)[1] ?? 1) + ")";
+const ilink = (id, label) => `<a href="#item=${id}" data-item="${id}"><span class="qdot" style="background:${qcol(id)}"></span>${esc(label || iname(id))}</a>`;
+const usual = (id) => NOW.u[id]; // [price, low, sold/day, listed, days, swing]
+const hordeNow = (id) => NOW.h[id]; // [min, qty, auctions]
+function ahBuy(id) { const n = hordeNow(id), u = usual(id); if (n && u && u[0]) return Math.min(n[0], u[0]); if (n) return n[0]; if (u && u[0]) return u[0]; return null; }
+function ahSell(id) { const n = hordeNow(id), u = usual(id); const p = n && u && u[0] ? Math.min(n[0], u[0]) : n ? n[0] : u ? u[0] : 0; return p * 0.95; }
+function matPrice(id) { const m = REC.mats[id] || {}; const a = ahBuy(id); if (m.v && (a == null || m.v <= a)) return { p: m.v, from: "vendor" }; if (a != null) return { p: a, from: "AH" }; return { p: null, from: "–" }; }
+const STAND = { 3: "Neutral", 4: "Friendly", 5: "Honored", 6: "Revered", 7: "Exalted" };
+document.addEventListener("click", (e) => { const a = e.target.closest("a[data-item]"); if (a) { e.preventDefault(); showTab("market"); showItem(+a.dataset.item); } });
+
+function setupTabs() {
+  for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => showTab(b.dataset.tab);
+}
+function showTab(t) {
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === t);
+  for (const s of document.querySelectorAll("section")) s.classList.toggle("hide", s.id !== "tab-" + t);
+  window.scrollTo(0, 0);
+  if (t === "trends") showTrends().catch((e) => { $("#tMarket").innerHTML = '<p class="err">Could not load the trends: ' + esc(e.message) + "</p>"; });
+}
+
+// ---------------------------------------------------------------- charts (SVG, one y-axis each, hover tooltip)
+// marks: [[x value, text]] draws a dashed line on that x (a patch, a hotfix) and adds the text to its tooltip.
+// Bars may go below zero (a diverging bar chart); colorOf(v) colours each bar.
+function chart(el, { title, x, series, kind = "line", fmtY = money, fmtX = dayName, height = 180, marks = [], ticksAt }) {
+  const W = 760, H = height, L = 64, R = 14, T = 10, B = 24;
+  const box = document.createElement("div"); box.className = "chart"; el.appendChild(box);
+  box.innerHTML = `<h3>${esc(title)}</h3>` + (series.length > 1 ? `<div class="legend">${series.map((s) => `<span><i style="background:${s.color}${s.dash ? ";height:0;border-top:2px dashed " + s.color + ";background:none" : ""}"></i>${esc(s.name)}</span>`).join("")}</div>` : "");
+  const vals = series.flatMap((s) => s.values.filter((v) => v != null));
+  if (!vals.length) { box.insertAdjacentHTML("beforeend", '<p class="small muted">No data.</p>'); return; }
+  let lo = kind === "bar" ? Math.min(0, ...vals) : Math.min(...vals), hi = kind === "bar" ? Math.max(0, ...vals) : Math.max(...vals);
+  if (lo === hi) { hi = hi * 1.1 + 1; lo = kind === "bar" ? 0 : lo * 0.9; }
+  const pad = (hi - lo) * 0.08; if (kind !== "bar") lo = Math.max(0, lo - pad); else if (lo < 0) lo -= pad; hi += pad;
+  const n = x.length, X = (i) => L + (n === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (n - 1)), Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
+  for (let k = 0; k <= 3; k++) { const v = lo + ((hi - lo) * k) / 3, y = Y(v); svg += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${esc(fmtY(v))}</text>`; }
+  const nt = Math.min(6, n), tickIdx = ticksAt ? ticksAt : Array.from({ length: nt }, (_, k) => Math.round((k * (n - 1)) / Math.max(1, nt - 1)));
+  for (const i of tickIdx) svg += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${esc(fmtX(x[i]))}</text>`;
+  const markAt = new Map();
+  for (const [mx, text] of marks) { const i = x.indexOf(mx); if (i < 0) continue; markAt.set(i, text);
+    svg += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H - B}" stroke="var(--text-secondary)" stroke-dasharray="2 4"/><text x="${X(i) + 4}" y="${T + 10}" font-size="11" fill="var(--text-secondary)">${esc(text.split(/[,:(]/)[0])}</text>`; }
+  if (kind === "bar") {
+    const bw = Math.max(2, Math.min(18, ((W - L - R) / n) - 2));
+    const s = series[0], y0 = Y(0);
+    if (lo < 0) svg += `<line x1="${L}" x2="${W - R}" y1="${y0}" y2="${y0}" stroke="var(--text-secondary)"/>`;
+    s.values.forEach((v, i) => { if (v == null) return; const h = Math.abs(y0 - Y(v)), r = Math.min(3, h, bw / 2), x0 = X(i) - bw / 2, up = v >= 0;
+      const d = up ? `M${x0},${y0} v${-(h - r)} q0,${-r} ${r},${-r} h${bw - 2 * r} q${r},0 ${r},${r} v${h - r} z` : `M${x0},${y0} v${h - r} q0,${r} ${r},${r} h${bw - 2 * r} q${r},0 ${r},${-r} v${-(h - r)} z`;
+      svg += `<path d="${d}" fill="${s.colorOf ? s.colorOf(v) : s.color}"/>`; });
+  } else {
+    for (const s of series) {
+      let d = "", open = false;
+      s.values.forEach((v, i) => { if (v == null) { open = false; return; } d += (open ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); open = true; });
+      svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${s.dash ? ' stroke-dasharray="5 4"' : ""}/>`;
+      const last = s.values.map((v, i) => [v, i]).filter((p) => p[0] != null).pop();
+      if (last && series.length > 1) svg += `<circle cx="${X(last[1])}" cy="${Y(last[0])}" r="4" fill="${s.color}" stroke="var(--surface-1)" stroke-width="2"/>`;
+    }
+  }
+  svg += `<line class="xh" y1="${T}" y2="${H - B}" stroke="var(--text-secondary)" stroke-dasharray="3 3" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
+  box.insertAdjacentHTML("beforeend", svg + '<div class="tip"></div>');
+  const sv = box.querySelector("svg"), tip = box.querySelector(".tip"), xh = box.querySelector(".xh");
+  sv.addEventListener("mousemove", (e) => {
+    const r = sv.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * (n - 1))));
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${esc(fmtX(x[i]))}</b><br>` + series.map((s) => `${series.length > 1 ? `<i style="display:inline-block;width:10px;height:3px;background:${s.color};vertical-align:middle;margin-right:4px"></i>` : ""}${esc(s.name)}: ${s.values[i] == null ? "–" : esc(fmtY(s.values[i]))}`).join("<br>") +
+      (markAt.has(i) ? `<div style="white-space:normal;max-width:260px;margin-top:4px">${esc(markAt.get(i))}</div>` : "");
+    tip.style.display = "block";
+    const bx = box.getBoundingClientRect(), left = e.clientX - bx.left + 12;
+    tip.style.left = Math.min(left, bx.width - tip.offsetWidth - 4) + "px"; tip.style.top = (e.clientY - bx.top + 12) + "px";
+  });
+  sv.addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+}
+
+// ---------------------------------------------------------------- Market
+let searchList;
+function setupMarket() {
+  const ids = new Set([...Object.keys(NOW.u), ...Object.keys(NOW.h)].map(Number));
+  searchList = Object.entries(ITEMS).map(([id, e]) => [+id, e[0], e[0].toLowerCase(), ids.has(+id)]);
+  const box = $("#search"), sg = $("#sugg");
+  let sel = 0, cur = [];
+  // items that share a name (e.g. four "Titan Relic"s) get their item level and id, so you can tell them apart
+  const render = () => {
+    const seen = {}; for (const r of cur) seen[r[2]] = (seen[r[2]] || 0) + 1;
+    sg.innerHTML = cur.map((r, i) => { const e = item(r[0]), twin = seen[r[2]] > 1 ? ` <span class="muted small">${e[5] ? "level " + e[5] + " · " : ""}#${r[0]}</span>` : "";
+      return `<div class="${i === sel ? "on" : ""}" data-id="${r[0]}"><span class="qdot" style="background:${qcol(r[0])}"></span>${esc(r[1])}${twin} ${r[3] ? "" : '<span class="tag">not on the AH</span>'}</div>`; }).join("");
+    sg.classList.toggle("hide", !cur.length);
+  };
+  box.oninput = () => {
+    const q = box.value.trim().toLowerCase(); sel = 0;
+    if (q.length < 2) { cur = []; return render(); }
+    // every word must be in the name; whole words rank first ("salt" -> Deeprock Salt), then word starts (Saltstone),
+    // then the inside of a word (Basalt); within that, items on the AH and the ones that sell most a day first
+    const words = q.split(/\s+/).map((w) => [w, new RegExp("(^|[^a-z0-9])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))]);
+    const fit = (n) => { let t = 0; for (const [w, re] of words) { const m = re.exec(n); if (!m) { if (!n.includes(w)) return -1; t += 2; continue; }
+      const end = m.index + m[0].length; t += /[a-z0-9]/.test(n[end] || "") ? 1 : 0; } return n === q ? -1e3 : t; };
+    const sold = (id) => (NOW.u[id] && NOW.u[id][2]) || 0;
+    cur = searchList.map((r) => [r, fit(r[2])]).filter((x) => x[1] !== -1).sort((a, b) => (a[1] - b[1]) || (b[0][3] - a[0][3]) || (sold(b[0][0]) - sold(a[0][0])) || a[0][1].length - b[0][1].length).slice(0, 14).map((x) => x[0]);
+    render();
+  };
+  box.onkeydown = (e) => {
+    if (e.key === "ArrowDown") { sel = Math.min(cur.length - 1, sel + 1); render(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { sel = Math.max(0, sel - 1); render(); e.preventDefault(); }
+    else if (e.key === "Enter" && cur[sel]) { showItem(cur[sel][0]); }
+    else if (e.key === "Escape") { cur = []; render(); }
+  };
+  sg.onclick = (e) => { const d = e.target.closest("div[data-id]"); if (d) showItem(+d.dataset.id); };
+  document.addEventListener("click", (e) => { if (!e.target.closest("#sugg,#search")) sg.classList.add("hide"); });
+  $("#itemView").innerHTML = `<div class="card"><p class="muted">Search an item above, or open one from Plays, Recipes or Deals.</p>${topMovers()}</div>`;
+}
+function topMovers() {
+  const rows = Object.entries(NOW.u).filter(([, u]) => u[2] >= 20 && u[0] > 0).map(([id, u]) => { const n = hordeNow(+id); return [+id, u, n, n ? n[0] / u[0] - 1 : null]; }).filter((r) => r[3] != null);
+  rows.sort((a, b) => b[1][2] * b[1][0] - a[1][2] * a[1][0]);
+  return `<h3 style="font-size:14px">Busiest items (gold traded a day)</h3><div class="tw"><table><tr><th>Item</th><th class="num">Now</th><th class="num">Usual</th><th class="num">vs usual</th><th class="num">Sold a day</th></tr>` +
+    rows.slice(0, 15).map(([id, u, n, d]) => `<tr><td>${ilink(id)}</td><td class="num">${money(n[0])}</td><td class="num">${money(u[0])}</td><td class="num ${d < -0.05 ? "pos" : d > 0.05 ? "neg" : ""}">${(d * 100).toFixed(0)}%</td><td class="num">${nf(u[2])}</td></tr>`).join("") + "</table></div>";
+}
+async function hist(id) {
+  const k = id % META.buckets;
+  if (!HIST[k]) HIST[k] = openFile("hist-" + k + ".bin").then(JSON.parse);
+  const b = await HIST[k];
+  return { d: b.d[id] || [], h: b.h[id] || [] };
+}
+async function showItem(id) {
+  $("#sugg").classList.add("hide"); $("#search").value = iname(id);
+  history.replaceState(null, "", "#item=" + id);
+  const v = $("#itemView"); const e = item(id), n = hordeNow(id), u = usual(id), a = NOW.a[id], nt = NOW.n[id];
+  const st = e[8];
+  const statLine = st ? Object.entries(st).filter(([k]) => !["slot", "type"].includes(k)).map(([k, x]) => "+" + x + " " + k).join(", ") : "";
+  v.innerHTML = `<div class="card"><h2 style="margin:0 0 4px;font-size:18px"><span class="qdot" style="background:${qcol(id)}"></span>${esc(e[0])}</h2>
+  <p class="small muted" style="margin:0 0 10px">${e[5] ? "Item level " + e[5] : ""}${e[6] ? " · requires level " + e[6] : ""}${st && st.slot ? " · " + esc(st.slot) + (st.type ? " (" + esc(st.type) + ")" : "") : ""}${statLine ? " · " + esc(statLine) : ""}${e[7] === 1 ? " · binds on pickup" : ""}</p>
+  <div class="tiles">
+   <div class="tile"><span>Horde lowest now</span><b>${n ? money(n[0]) : "none listed"}</b><span>${n ? nf(n[1]) + " listed in " + nf(n[2]) + " auctions" : ""}</span></div>
+   <div class="tile"><span>Usual (median day price, 14 days)</span><b>${u ? money(u[0]) : "–"}</b><span>${u ? "seen on " + u[4] + " of the last 14 days" + (u[5] != null ? "; middle half of days within " + Math.round(u[5] * 100) + "%" : "") : "no history"}</span></div>
+   <div class="tile"><span>Sold a day (estimate)</span><b>${u ? nf(u[2], 1) : "–"}</b><span>${u ? "usually " + nf(u[3]) + " listed" : ""}</span></div>
+   <div class="tile"><span>Vendor pays</span><b>${money(e[2])}</b><span>${n && e[2] > ahSell(id) ? "more than the AH after the cut" : ""}</span></div>
+   <div class="tile"><span>Goblin AH lowest</span><b>${nt ? money(nt[0]) : "–"}</b><span>${nt ? nf(nt[1]) + " listed" : ""}</span></div>
+   <div class="tile"><span>Alliance lowest</span><b>${a ? money(a[0]) : "–"}</b><span>${a ? nf(a[1]) + " listed" : ""}</span></div>
+  </div>${usedIn(id)}</div><div class="card" id="charts"><p class="muted">Loading history...</p></div>`;
+  const hd = await hist(id); const c = $("#charts"); c.innerHTML = "";
+  if (!hd.d.length) { c.innerHTML = '<p class="muted">No auction history for this item since ' + dayName(NOW.first) + ".</p>"; return; }
+  const x = hd.d.map((r) => r[0]);
+  // day rows: [day, low, close, listed, sold, average, sold average]; average = the mean of the hourly lowest prices,
+  // sold average = what the units counted as sold were listed at, per unit (from 6 Dec 2026)
+  const firstAvg = hd.d.find((r) => r[5]), firstSold = hd.d.find((r) => r[6]);
+  const ser = [];
+  if (firstSold) ser.push({ name: "What sold, per unit", values: hd.d.map((r) => r[6] || null), color: "var(--series-3)" });
+  ser.push({ name: "Cheapest listing, day average", values: hd.d.map((r) => r[5] || null), color: "var(--series-1)" }, { name: "Lowest of the day", values: hd.d.map((r) => r[1] || null), color: "var(--series-2)" });
+  chart(c, { title: "Daily price", x, series: ser });
+  c.insertAdjacentHTML("beforeend", `<p class="small muted" style="margin:-8px 0 12px">${firstSold ? "What sold, per unit: the price of every unit counted as sold, weighted by how many (from " + dayName(firstSold[0]) + "). " : ""}Cheapest listing, day average: the cheapest price listed, read every hour, averaged over the day${firstAvg && firstAvg !== hd.d[0] ? " (from " + dayName(firstAvg[0]) + ", when the hourly readings start)" : ""}. Days run midnight to midnight UTC. The auction house is read once an hour: anything listed and bought between two readings is never seen.</p>`);
+  chart(c, { title: "Sold a day (estimate)", x, kind: "bar", fmtY: (v) => nf(v), series: [{ name: "Sold", values: hd.d.map((r) => r[4]), color: "var(--series-1)" }], height: 140 });
+  chart(c, { title: "Listed at the end of the day", x, fmtY: (v) => nf(v), series: [{ name: "Listed", values: hd.d.map((r) => r[3]), color: "var(--series-1)" }], height: 140 });
+  if (hd.h.length > 3) {
+    const hx = hd.h.map((r) => r[0]), fh = (t) => new Date(t * 1000).toLocaleString([], { weekday: "short", hour: "2-digit" });
+    chart(c, { title: "Last 7 days, hourly: lowest price", x: hx, fmtX: fh, series: [{ name: "Lowest", values: hd.h.map((r) => (r[2] > 0 ? r[1] : null)), color: "var(--series-1)" }] });
+    chart(c, { title: "Last 7 days, hourly: sold", x: hx, fmtX: fh, kind: "bar", fmtY: (v) => nf(v), series: [{ name: "Sold", values: hd.h.map((r) => r[3]), color: "var(--series-1)" }], height: 130 });
+    c.insertAdjacentHTML("beforeend", bestHours(hd.h));
+  }
+  c.insertAdjacentHTML("beforeend", `<details><summary>Table</summary><div class="tw"><table class="small"><tr><th>Day</th><th class="num">Lowest</th><th class="num">Sold at</th><th class="num opt">Average</th><th class="num opt">Last reading</th><th class="num">Listed</th><th class="num">Sold</th></tr>${hd.d.slice().reverse().map((r) => `<tr><td>${dayName(r[0])}</td><td class="num">${money(r[1])}</td><td class="num">${r[6] ? money(r[6]) : "–"}</td><td class="num opt">${r[5] ? money(r[5]) : "–"}</td><td class="num opt">${money(r[2])}</td><td class="num">${nf(r[3])}</td><td class="num">${nf(r[4])}</td></tr>`).join("")}</table></div></details>`);
+}
+function bestHours(h) {
+  const by = Array.from({ length: 24 }, () => [0, 0]);
+  for (const r of h) { const hr = new Date(r[0] * 1000).getHours(); by[hr][0] += r[3]; by[hr][1]++; }
+  const avg = by.map((b, i) => [i, b[1] ? b[0] / b[1] : 0]).sort((a, b) => b[1] - a[1]);
+  if (!avg[0][1]) return "";
+  return `<p class="small muted">Sells most around ${avg.slice(0, 3).map((a) => String(a[0]).padStart(2, "0") + ":00").join(", ")} (your time, last 7 days).</p>`;
+}
+function usedIn(id) {
+  const makes = REC.recipes.filter((r) => r.o && r.o[0] === id), uses = REC.recipes.filter((r) => r.m.some((m) => m[0] === id));
+  let h = "";
+  if (makes.length) h += `<p class="small" style="margin:10px 0 0"><b>Made by:</b> ${makes.map((r) => esc(REC.professions[r.p]) + " " + (r.l ?? r.t[1]) + " (" + esc(r.n) + ")").join("; ")}</p>`;
+  if (uses.length) h += `<p class="small" style="margin:4px 0 0"><b>Used in ${uses.length} recipe${uses.length > 1 ? "s" : ""}:</b> ${uses.slice(0, 12).map((r) => esc(r.n)).join(", ")}${uses.length > 12 ? "…" : ""}</p>`;
+  return h;
+}
+
+// ---------------------------------------------------------------- Plays
+const KNOWN = new Set(JSON.parse(localStorage.getItem("fm-known") || "[]"));
+const saveKnown = () => localStorage.setItem("fm-known", JSON.stringify([...KNOWN]));
+function profOptions(sel, withAll) {
+  const order = Object.entries(REC.professions).sort((a, b) => a[1].localeCompare(b[1]));
+  sel.innerHTML = (withAll ? '<option value="">All professions</option>' : "") + order.map(([l, n]) => `<option value="${l}">${esc(n)}</option>`).join("");
+}
+// toVendor: sell everything to a vendor (sure money at once), even where the auction house would pay more
+function playOf(r, toVendor) {
+  if (!r.o) return null;
+  let cost = 0, missing = false;
+  const mats = r.m.map(([id, k]) => { const mp = matPrice(id); if (mp.p == null) missing = true; cost += (mp.p || 0) * k; return { id, k, ...mp }; });
+  if (missing) return null;
+  const out = r.o[0], q = r.o[1], vend = item(out)[2] * q, ah = ahSell(out) * q;
+  const sell = toVendor ? vend : Math.max(vend, ah), u = usual(out), n = hordeNow(out);
+  const how = toVendor || vend >= ah ? "vendor" : "AH", sold = u ? u[2] : 0;
+  // crafts a day: as many as sell (a vendor buys up to 99), and no more than the cooldown allows
+  const perDay = Math.min(how === "vendor" ? 99 : sold / q, 99, r.cd ? 86400 / r.cd : 99);
+  return { r, mats, cost, sell, how, profit: sell - cost, sold, listed: n ? n[1] : 0, out, q, perDay, dayProfit: (sell - cost) * perDay };
+}
+// a recipe's patterns: SkillUp's one plus the second ones Forever added (Argent Dawn, Thorium Brotherhood...)
+const pats = (r) => [r.sc, ...(r.sx || [])].filter(Boolean);
+const repPat = (r) => pats(r).map((x) => REC.scrolls[x]).find((s) => s && s.rep);
+const favorPat = (r) => pats(r).map((x) => REC.scrolls[x]).find((s) => s && s.favor);
+const vendorPat = (r) => pats(r).some((x) => (REC.scrolls[x] || { how: [] }).how.some((h) => h.k === "vendor"));
+// how many one craft makes; a random amount shows its average
+// cooldowns from the game's tables: "4 days", "1 day", "1 h"; transmutes share one cooldown
+const cdText = (s) => s < 3600 ? Math.round(s / 60) + " min" : s < 20 * 3600 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + (Math.round(s / 86400) === 1 ? " day" : " days");
+const cdTag = (r) => r.cd ? ` <span class="tag" title="The game lets you make this once every ${cdText(r.cd)}${r.cg ? ", and it shares that cooldown with the other " + esc(REC.cdGroups[r.cg] || "") + " recipes: making one locks them all" : ""}.">once every ${cdText(r.cd)}${r.cg ? ", shared" : ""}</span>` : "";
+// the sale price swings a lot from day to day: the middle half of the last 14 days spread over 40% or more
+const jumpy = (r) => { const u = r.o && usual(r.o[0]); return u && u[5] >= 0.4 ? ` <span class="tag" title="Its price swings: over the last 14 days the middle half of days spread over ${Math.round(u[5] * 100)}% of the usual price. The profit shown can be gone tomorrow.">jumpy price</span>` : ""; };
+const qTag = (r) => !r.o || (r.o[1] === 1 && !r.rv) ? "" : ` <span class="tag"${r.rv ? ` title="Each craft makes a random amount. The game's average is ${r.o[1]}, and that is what the prices count."` : ""}>makes ${nf(r.o[1], 2)}${r.rv ? " on average" : ""}</span>`;
+function learnText(r) {
+  if (r.st) return "known from the start";
+  if (r.tr) return "trainer " + money(r.tr[0]);
+  if (r.sc) { const s = repPat(r) || REC.scrolls[r.sc] || {}; const fv = favorPat(r); return "pattern" + (s.rep ? " · " + esc(s.repName) + " " + STAND[s.rep[1]] : fv ? " · Durotar camp" : "") + (fv ? " · " + fv.favor + " Merchant's Favor" : "") + (s.how && s.how[0].k === "unknown" ? " · source unknown" : ""); }
+  if (r.qx) return "quest or specialization (not in our data)";
+  return "?";
+}
+function setupPlays() {
+  profOptions($("#pProf"), true);
+  const saved = JSON.parse(localStorage.getItem("fm-plays") || "{}");
+  for (const [k, v] of Object.entries(saved)) { const el = $("#" + k); if (el) el.type === "checkbox" ? (el.checked = v) : (el.value = v); }
+  for (const id of ["pProf", "pSkill", "pSold", "pKnown", "pNoPattern", "pVendMats", "pVendSell"]) $("#" + id).addEventListener("input", () => {
+    localStorage.setItem("fm-plays", JSON.stringify(Object.fromEntries(["pProf", "pSkill", "pSold", "pKnown", "pNoPattern", "pVendMats", "pVendSell"].map((k) => [k, $("#" + k).type === "checkbox" ? $("#" + k).checked : $("#" + k).value]))));
+    playLimit = 200; renderPlays();
+  });
+  renderPlays();
+}
+let playSort = "profit", playLimit = 200;
+function renderPlays() {
+  const prof = $("#pProf").value, skill = $("#pSkill").value === "" ? null : +$("#pSkill").value, minSold = +$("#pSold").value || 0, known = $("#pKnown").checked, noPat = $("#pNoPattern").checked;
+  const vendMats = $("#pVendMats").checked, vendSell = $("#pVendSell").checked;
+  let rows = REC.recipes.filter((r) => (!prof || r.p === +prof) && (skill == null || (r.l ?? r.t[1]) <= skill) && (!known || KNOWN.has(r.s)) && (!noPat || !r.sc)).map((r) => playOf(r, vendSell))
+    .filter((p) => p && p.profit > 0 && (p.how === "vendor" || p.sold >= minSold) && (!vendMats || p.mats.every((m) => m.from === "vendor")));
+  const key = { profit: (p) => p.profit, day: (p) => p.dayProfit, sold: (p) => p.sold }[playSort];
+  rows.sort((a, b) => key(b) - key(a));
+  const th = (k, label) => `<th class="num sort" data-sort="${k}">${label}${playSort === k ? " ▾" : ""}</th>`;
+  const shown = rows.slice(0, playLimit);
+  $("#playsTable").innerHTML = `<p class="small muted" style="margin:0 0 6px">${rows.length} recipes make a profit at today's prices${vendSell ? ", selling what you make to a vendor" : ""}${rows.length > shown.length ? ", showing the best " + shown.length : ""}.${known ? "" : " Tick the recipes you know in the calculator to narrow this list."}</p><div class="tw"><table><tr><th>Recipe</th><th class="opt">Profession</th><th class="num opt">Skill</th><th class="num opt">Materials</th><th class="num opt">Sells for</th>${th("profit", "Profit each")}${th("sold", "Sold a day")}${th("day", "Profit a day*")}<th class="opt">Learn</th></tr>` +
+    shown.map((p) => `<tr class="click" data-s="${p.r.s}"><td>${KNOWN.has(p.r.s) ? "✓ " : ""}${esc(p.r.n)}${qTag(p.r)}${cdTag(p.r)}${p.how === "AH" ? jumpy(p.r) : ""}<div class="mob small muted">skill ${p.r.l ?? "~" + p.r.t[1]} · <span class="nw">${money(p.cost)}</span> → <span class="nw">${money(p.sell)} ${p.how}</span></div></td><td class="opt">${esc(REC.professions[p.r.p])}</td><td class="num opt">${p.r.l ?? "~" + p.r.t[1]}</td><td class="num opt">${money(p.cost)}</td><td class="num opt">${money(p.sell)} <span class="tag">${p.how}</span>${p.q !== 1 ? `<br><span class="small muted">${nf(p.q, 2)} × ${money(p.sell / p.q)}</span>` : ""}</td><td class="num pos">${money(p.profit)}</td><td class="num">${p.how === "vendor" ? "any" : nf(p.sold, 1)}</td><td class="num">${money(p.dayProfit)}</td><td class="opt small">${learnText(p.r)}</td></tr>`).join("") +
+    `</table></div>${rows.length > shown.length ? `<p><button id="pMore">Show ${nf(Math.min(200, rows.length - shown.length))} more</button></p>` : ""}<p class="small muted">* Profit each × crafts a day: as many as sell in a day (a vendor buys up to 99), and no more than a cooldown allows (Mooncloth once every 4 days; the transmutes share one cooldown, so count only one of them). Your own listings compete with everyone else's; plan on a share of that.</p>`;
+  for (const t of document.querySelectorAll("#playsTable th[data-sort]")) t.onclick = () => { playSort = t.dataset.sort; renderPlays(); };
+  for (const tr of document.querySelectorAll("#playsTable tr[data-s]")) tr.onclick = () => openCalc(+tr.dataset.s);
+  if ($("#pMore")) $("#pMore").onclick = () => { playLimit += 200; renderPlays(); };
+}
+const HAVE = JSON.parse(localStorage.getItem("fm-have") || "{}");
+function openCalc(s) {
+  const r = REC.recipes.find((x) => x.s === s); const c = $("#calc");
+  const p = playOf(r, $("#pVendSell").checked);
+  c.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">${esc(r.n)}</h2><button id="cClose">Close</button></div>
+  <p class="small muted" style="margin:4px 0 8px">${esc(REC.professions[r.p])} · ${skillBand(r.t, r.l)} · ${learnText(r)} · makes ${r.o ? (r.o[1] !== 1 ? nf(r.o[1], 2) + (r.rv ? " on average (a random amount each craft)" : "") + " × " : "") + ilink(r.o[0]) : "an enchant"}</p>
+  <div class="row"><label>How many <input id="cQty" type="number" min="1" value="${HAVE["q" + s] || 10}" style="width:80px"></label><label><input type="checkbox" id="cKnown" ${KNOWN.has(s) ? "checked" : ""}> I know this recipe</label><label><input type="checkbox" id="cFree"> Count what I have as free</label></div>
+  <div id="cBody"></div></div>`;
+  $("#cClose").onclick = () => (c.innerHTML = "");
+  $("#cKnown").onchange = (e) => { e.target.checked ? KNOWN.add(s) : KNOWN.delete(s); saveKnown(); renderPlays(); };
+  const draw = () => {
+    const q = Math.max(1, +$("#cQty").value || 1); HAVE["q" + s] = q;
+    const free = $("#cFree").checked; let cash = 0, value = 0, short = [];
+    const rows = r.m.map(([id, k]) => {
+      const need = k * q, have = Math.min(need, +HAVE[id] || 0), buy = need - have, mp = matPrice(id), n = hordeNow(id);
+      cash += buy * (mp.p || 0); value += (free ? buy : need) * (mp.p || 0);
+      if (mp.from === "AH" && buy > 0 && (!n || n[1] < buy)) short.push(iname(id));
+      return `<tr><td>${ilink(id)}<div class="mob small muted">${money(mp.p)} each, ${mp.from}</div></td><td class="num">${nf(need)}</td><td class="num"><input data-have="${id}" type="number" min="0" value="${HAVE[id] || ""}" style="width:64px" placeholder="0"></td><td class="num">${nf(buy)}</td><td class="num opt">${money(mp.p)} <span class="tag">${mp.from}</span></td><td class="num">${money(buy * (mp.p || 0))}</td></tr>`;
+    }).join("");
+    const out = p ? p.sell * q : 0, u = r.o ? usual(r.o[0]) : null;
+    $("#cBody").innerHTML = `<div class="tw"><table><tr><th>Material</th><th class="num">Need</th><th class="num">I have</th><th class="num">Buy</th><th class="num opt">Price each</th><th class="num">Cost</th></tr>${rows}</table></div>
+    <div class="tiles" style="margin-top:10px"><div class="tile"><span>Cash needed</span><b>${money(cash)}</b></div>
+    ${r.o ? `<div class="tile"><span>Sells for (${p ? p.how : "–"}, after cut)</span><b>${money(out)}</b></div><div class="tile"><span>Profit${free ? " (what you have counted free)" : " (what you have at market value)"}</span><b class="${out - value >= 0 ? "pos" : "neg"}">${money(out - value)}</b></div>
+    <div class="tile"><span>Time to sell ${nf(q * (r.o[1] || 1))}</span><b>${p && p.how === "vendor" ? "at once" : u && u[2] ? nf((q * (r.o[1] || 1)) / u[2], 1) + " days" : "unknown"}</b><span>${p && p.how === "AH" ? "if you sold every unit that sells" : ""}</span></div>` : ""}
+    ${r.cd ? `<div class="tile"><span>Time to make ${nf(q)} (cooldown)</span><b>${q === 1 ? "now" : cdText(r.cd * (q - 1)) + " more"}</b><span>once every ${cdText(r.cd)}${r.cg ? ", shared with the other " + esc(REC.cdGroups[r.cg] || "") + " recipes" : ""}</span></div>` : ""}</div>
+    ${short.length ? `<p class="note">Fewer listed right now than you need: ${short.map(esc).join(", ")}. Buying the rest costs more than the price shown.</p>` : ""}
+    <p class="note">Prices move every hour. Check the auction house before you buy, and buy the materials only if the whole recipe still pays.</p>`;
+    for (const inp of document.querySelectorAll("#cBody input[data-have]")) inp.onchange = () => { HAVE[inp.dataset.have] = +inp.value || 0; localStorage.setItem("fm-have", JSON.stringify(HAVE)); draw(); };
+  };
+  $("#cQty").oninput = () => { draw(); localStorage.setItem("fm-have", JSON.stringify(HAVE)); };
+  $("#cFree").onchange = draw;
+  draw(); c.scrollIntoView({ behavior: "smooth" });
+}
+const skillBand = (t, l) => `<span class="skill"><span class="o">${Math.max(t[0], l || 0)}</span> <span class="y">${t[1]}</span> <span class="g">${t[2]}</span> <span class="x">${t[3]}</span></span>`;
+
+// ---------------------------------------------------------------- Recipes (the bible)
+function setupRecipes() {
+  profOptions($("#rProf"), true);
+  for (const id of ["rProf", "rSearch", "rFrom", "rTo", "rLearn"]) $("#" + id).addEventListener("input", renderRecipes);
+  renderRecipes();
+}
+function npcText(id) {
+  const n = REC.npcs[id]; if (!n) return "npc " + id;
+  return `<b>${esc(n[0])}</b>${n[1] ? " &lt;" + esc(n[1]) + "&gt;" : ""}${n[2] ? ", " + esc(REC.zones[n[2]] || "zone " + n[2]) : ""}${n[3] != null ? ` (${nf(n[3], 1)}, ${nf(n[4], 1)})` : ""}${n[5] === "A" ? ' <span class="tag">Alliance</span>' : n[5] === "H" ? ' <span class="tag">Horde</span>' : ""}`;
+}
+function sourceHtml(sc) {
+  const s = REC.scrolls[sc]; if (!s) return "";
+  const out = [];
+  for (const h of s.how) {
+    const tag = h.src ? `<span class="tag">${esc(h.src)}</span>` : "";
+    if (h.k === "vendor" && h.npcs) out.push("Sold by " + h.npcs.map(npcText).join("; ") + (h.stock ? " · limited stock" : "") + tag);
+    else if (h.k === "vendor" && h.who) out.push("Sold by " + h.who.map((w) => `<b>${esc(w.name)}</b>${w.title ? " &lt;" + esc(w.title) + "&gt;" : ""}, ${esc(w.zone)}${w.x != null ? ` (${w.x}, ${w.y})` : ""}`).join("; ") + tag);
+    else if (h.k === "drop") out.push("Drops from " + h.npcs.slice(0, 4).map((x) => npcText(x[0]) + (x[1] != null ? " " + x[1] + "%" : "")).join("; ") + tag);
+    else if (h.k === "world") out.push("World drop (many creatures)" + tag);
+    else if (h.k === "object") out.push("Found in " + h.n + " kind" + (h.n > 1 ? "s" : "") + " of chest or object" + tag);
+    else if (h.k === "quest") out.push("Quest reward: " + h.quests.map((q) => esc(q[1])).join(", ") + tag);
+    else if (h.k === "note") out.push(esc(h.text) + tag);
+    else if (h.k === "unknown") out.push('<span class="muted">Source not known yet</span>');
+  }
+  return out.join("<br>");
+}
+function renderRecipes() {
+  const prof = $("#rProf").value, q = $("#rSearch").value.trim().toLowerCase(), from = $("#rFrom").value === "" ? 0 : +$("#rFrom").value, to = $("#rTo").value === "" ? 999 : +$("#rTo").value, learn = $("#rLearn").value;
+  let rows = REC.recipes.filter((r) => (!prof || r.p === +prof) && (r.l ?? r.t[1]) >= from && (r.l ?? r.t[1]) <= to);
+  if (learn) rows = rows.filter((r) => { const s = r.sc && REC.scrolls[r.sc]; return learn === "trainer" ? r.tr || r.st : learn === "pattern" ? r.sc : learn === "vendor" ? vendorPat(r) : learn === "rep" ? repPat(r) : learn === "favor" ? favorPat(r) : (s && s.how[0].k === "unknown") || r.qx; });
+  if (q) rows = rows.filter((r) => { const s = repPat(r); return r.n.toLowerCase().includes(q) || (r.o && iname(r.o[0]).toLowerCase().includes(q)) || r.m.some(([id]) => iname(id).toLowerCase().includes(q)) || (s && s.repName.toLowerCase().includes(q)) || (favorPat(r) && "durotar supply and logistics merchant's favor azeroth commerce authority".includes(q)); });
+  rows.sort((a, b) => a.p - b.p || (a.l ?? a.t[1]) - (b.l ?? b.t[1]) || a.n.localeCompare(b.n));
+  const shown = rows.slice(0, 150);
+  $("#recipeList").innerHTML = `<p class="small muted" style="margin:0 0 4px">${rows.length} recipe${rows.length === 1 ? "" : "s"}${rows.length > shown.length ? ", showing the first " + shown.length + ": narrow the search" : ""}.</p>` + shown.map((r) => {
+    const p = playOf(r), s = r.sc && REC.scrolls[r.sc], st = r.o && item(r.o[0])[8];
+    const stats = st ? Object.entries(st).filter(([k]) => !["slot", "type"].includes(k)).map(([k, x]) => "+" + x + " " + k).join(", ") : "";
+    return `<div class="recipe"><div class="row" style="justify-content:space-between"><div><b>${esc(r.n)}</b> <span class="tag">${esc(REC.professions[r.p])}</span>${cdTag(r)}</div><div>${skillBand(r.t, r.l)}</div></div>
+    <div class="small">Materials: ${r.m.map(([id, k]) => `${k}× ${ilink(id)} <span class="muted">${money(matPrice(id).p)}</span>`).join(", ")}${p ? ` · <b>cost ${money(p.cost)}</b>` : ""}</div>
+    <div class="small">Makes: ${r.o ? (r.o[1] !== 1 ? nf(r.o[1], 2) + (r.rv ? " on average" : "") + " × " : "") + ilink(r.o[0]) + (item(r.o[0])[7] === 1 ? ' <span class="tag">binds on pickup</span>' : "") + (stats ? ' <span class="muted">' + esc(stats) + "</span>" : "") + (p ? ` · sells ${p.q !== 1 ? nf(p.q, 2) + " × " + money(p.sell / p.q) + " = " : ""}${money(p.sell)} (${p.how}) · <span class="${p.profit >= 0 ? "pos" : "neg"}">${money(p.profit)}</span>${p.sold ? " · " + nf(p.sold, 1) + " sold a day" : ""}` : "") : "an enchant (can't be sold on the auction house)"}</div>
+    <div class="small">Learn: ${r.qx ? "a quest or specialization (not in our data yet)" : r.st ? "known from the start" : r.tr ? "trainer, " + money(r.tr[0]) + (r.tr[1] ? " at skill " + r.tr[1] : "") : ""}${pats(r).map((sc, i) => { const s = REC.scrolls[sc] || {}; return `${i ? '<div style="margin-top:4px">or ' : ""}${ilink(sc)} (skill ${(i ? s.sk : r.sk) || "?"}${s.favor ? ", " + s.favor + " Merchant's Favor" : s.buy ? ", " + money(s.buy) : ""})${s.rep ? ` · needs <b>${esc(s.repName)} ${STAND[s.rep[1]] || s.rep[1]}</b> <span class="tag">${s.repSrc || "game"}</span>` : ""}<div style="margin-left:14px">${sourceHtml(sc)}</div>${i ? "</div>" : ""}`; }).join("")}</div></div>`;
+  }).join("");
+}
+
+// ---------------------------------------------------------------- Deals
+function renderDeals() {
+  const cheap = Object.entries(NOW.u).map(([id, u]) => { id = +id; const n = hordeNow(id); return { id, u, n }; })
+    .filter((x) => x.n && x.u[0] > 0 && x.u[2] >= 1 && x.u[4] >= 5 && x.n[0] <= x.u[0] * 0.7 && x.u[0] - x.n[0] >= 50)
+    .map((x) => ({ ...x, save: x.u[0] - x.n[0], score: (x.u[0] - x.n[0]) * Math.min(x.u[2], x.n[1]) }))
+    .sort((a, b) => b.score - a.score).slice(0, 40);
+  $("#dealsCheap").innerHTML = cheap.length ? `<div class="tw"><table><tr><th>Item</th><th class="num">Now</th><th class="num opt">Usual</th><th class="num">Under usual</th><th class="num opt">Listed now</th><th class="num">Sold a day</th></tr>${cheap.map((x) => `<tr><td>${ilink(x.id)}</td><td class="num">${money(x.n[0])}</td><td class="num opt">${money(x.u[0])}</td><td class="num pos">${Math.round((1 - x.n[0] / x.u[0]) * 100)}%</td><td class="num opt">${nf(x.n[1])}</td><td class="num">${nf(x.u[2], 1)}</td></tr>`).join("")}</table></div>` : '<p class="muted">Nothing unusually cheap right now.</p>';
+  const gap = Object.entries(NOW.n).map(([id, v]) => { id = +id; const u = usual(id); return { id, v, u }; })
+    .filter((x) => x.u && x.u[0] > 0 && x.u[2] >= 0.5 && x.u[0] * 0.95 - x.v[0] >= 500)
+    .map((x) => ({ ...x, gap: x.u[0] * 0.95 - x.v[0] })).sort((a, b) => b.gap * Math.min(b.u[2], b.v[1]) - a.gap * Math.min(a.u[2], a.v[1])).slice(0, 40);
+  $("#dealsNeutral").innerHTML = gap.length ?`<div class="tw"><table><tr><th>Item</th><th class="num">Goblin AH</th><th class="num opt">Listed there</th><th class="num opt">Horde usual</th><th class="num">Gap each</th><th class="num">Sold a day (Horde)</th></tr>${gap.map((x) => `<tr><td>${ilink(x.id)}</td><td class="num">${money(x.v[0])}</td><td class="num opt">${nf(x.v[1])}</td><td class="num opt">${money(x.u[0])}</td><td class="num pos">${money(x.gap)}</td><td class="num">${nf(x.u[2], 1)}</td></tr>`).join("")}</table></div>` : '<p class="muted">No gaps worth the trip right now.</p>';
+}
+
+// ---------------------------------------------------------------- Trends (trends.bin, built by cloud/trends.js)
+let TR = null, trSector = null;
+const pct = (v, d = 0) => (v == null || isNaN(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d) + "%");
+const arrow = (v) => (v > 0.5 ? "▲ " : v < -0.5 ? "▼ " : "");
+function spark(values, base) {
+  const W = 160, H = 44, all = [...values, ...base].filter((v) => v != null), lo = Math.min(...all), hi = Math.max(...all), n = values.length;
+  const X = (i) => 2 + (i * (W - 4)) / Math.max(1, n - 1), Y = (v) => 3 + (H - 6) * (1 - (v - lo) / (hi - lo || 1));
+  const path = (vs) => vs.map((v, i) => (v == null ? "" : (i && vs[i - 1] != null ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1))).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path(base)}" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><path d="${path(values)}" fill="none" stroke="var(--series-1)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const lastN = (a, k) => { const v = a.filter((x) => x != null); return v.length > k ? v[v.length - 1] / v[v.length - 1 - k] * 100 - 100 : null; };
+async function showTrends() {
+  if (!TR) {
+    if (!META.files["trends.bin"]) { $("#tMarket").innerHTML = '<p class="muted">Not built yet: the next hourly run adds it.</p>'; return; }
+    TR = JSON.parse(await openFile("trends.bin"));
+  }
+  const T = TR, last = (a) => a.filter((v) => v != null).pop();
+  // market index
+  const m = $("#tMarket"); m.innerHTML = "";
+  chart(m, { title: "Whole market (100 = first 7 days)", x: T.days, fmtY: (v) => v.toFixed(0), series: [{ name: "Index", values: T.market, color: "var(--series-1)" }], marks: T.events, height: 200 });
+  m.insertAdjacentHTML("beforeend", `<p class="small muted" style="margin:-6px 0 0">Now ${last(T.market).toFixed(1)}: ${pct(last(T.market) - 100, 1)} against the first week, ${pct(lastN(T.market, 7), 1)} over the last 7 days. ${nf(T.items)} items in the index.</p>`);
+  // groups
+  const secs = T.sectors.slice().sort((a, b) => last(b.idx) - last(a.idx));
+  $("#tSectors").innerHTML = secs.map((s) => { const v = last(s.idx) - 100, w = lastN(s.idx, 7);
+    return `<div class="scard${s.key === trSector ? " on" : ""}" data-k="${s.key}" title="${esc(s.name)}: ${s.n} items"><span>${esc(s.name)}</span><br><b>${arrow(v)}${pct(v)}</b> <span>7 days ${pct(w)}</span>${spark(s.idx, T.market)}</div>`; }).join("");
+  for (const c of document.querySelectorAll("#tSectors .scard")) c.onclick = () => { trSector = trSector === c.dataset.k ? null : c.dataset.k; showTrends(); };
+  const sb = $("#tSector"); sb.innerHTML = "";
+  const sel = T.sectors.find((s) => s.key === trSector);
+  if (sel) chart(sb, { title: sel.name + " (" + sel.n + " items)", x: T.days, fmtY: (v) => v.toFixed(0), marks: T.events, series: [{ name: sel.name, values: sel.idx, color: "var(--series-1)" }, { name: "Whole market", values: T.market, color: "var(--text-secondary)", dash: 1 }] });
+  // level tiers
+  const tb = $("#tTiers"); tb.innerHTML = "";
+  const tcol = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+  chart(tb, { title: "Share of materials sold, by item level", x: T.days, fmtY: (v) => v.toFixed(0) + "%", series: T.tiers.map((t, i) => ({ name: "level " + t.name, values: t.share, color: tcol[i] })) });
+  const avg = (a, from, k) => { const v = (from ? a.slice(0, k) : a.slice(-k)).filter((x) => x != null); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; };
+  tb.insertAdjacentHTML("beforeend", `<div class="tw"><table class="small"><tr><th>Item level</th><th class="num">Share sold, first 7 days</th><th class="num">Last 7 days</th><th class="num">Price vs first week</th></tr>${T.tiers.map((t) =>
+    `<tr><td>${esc(t.name)}</td><td class="num">${nf(avg(t.share, 1, 7), 1)}%</td><td class="num">${nf(avg(t.share, 0, 7), 1)}%</td><td class="num">${t.idx ? pct(last(t.idx) - 100) : "–"}</td></tr>`).join("")}</table></div>`);
+  // movers
+  const [b0, b1, a0, a1] = T.window;
+  $("#tMoversNote").textContent = `Median price ${dayName(a0)}–${dayName(a1)} against ${dayName(b0)}–${dayName(b1)}. Only items worth 1 silver or more, trading 5 gold a day or more in both weeks and selling 3+ a day, so a few odd listings can't top the list.`;
+  const mv = (rows, title) => rows.length ? `<h3 style="font-size:14px;margin:10px 0 4px">${title}</h3><div class="tw"><table><tr><th>Item</th><th class="num opt">Before</th><th class="num">Now</th><th class="num">Change</th><th class="num">Sold a day</th><th class="num opt">Listed</th></tr>${rows.map((r) =>
+    `<tr><td>${ilink(r[0])}</td><td class="num opt">${money(r[1])}</td><td class="num">${money(r[2])}</td><td class="num">${pct((r[2] / r[1] - 1) * 100)}</td><td class="num">${nf(r[3])} → ${nf(r[4])}</td><td class="num opt">${nf(r[5])} → ${nf(r[6])}</td></tr>`).join("")}</table></div>` : "";
+  $("#tMovers").innerHTML = mv(T.up.slice(0, 15), "Rising") + mv(T.down.slice(0, 15), "Falling") || '<p class="muted">Not enough history yet.</p>';
+  // days of supply
+  const sp = (rows, title) => rows.length ? `<h3 style="font-size:14px;margin:10px 0 4px">${title}</h3><div class="tw"><table><tr><th>Item</th><th class="num">Days of supply</th><th class="num">Price now</th><th class="num opt">Price change</th><th class="num opt">Sold a day</th></tr>${rows.map((r) =>
+    `<tr><td>${ilink(r[0])}</td><td class="num">${nf(r[7], 1)} → ${nf(r[8], 1)}</td><td class="num">${money(r[2])}</td><td class="num opt">${pct((r[2] / r[1] - 1) * 100)}</td><td class="num opt">${nf(r[4])}</td></tr>`).join("")}</table></div>` : "";
+  $("#tSupply").innerHTML = sp(T.piling, "Piling up") + sp(T.emptying, "Emptying") || '<p class="muted">Not enough history yet.</p>';
+  // hours, in the viewer's own time
+  const hb = $("#tHours"); hb.innerHTML = "";
+  const off = Math.round(-new Date().getTimezoneOffset() / 60), local = (a) => Array.from({ length: 24 }, (_, h) => a[(h - off + 48) % 24]);
+  const pr = local(T.hours.price), ls = local(T.hours.listed), hx = Array.from({ length: 24 }, (_, h) => h), fh = (h) => String(h).padStart(2, "0") + ":00";
+  const win = (a, k) => { let bi = -1, bs = Infinity; for (let h = 0; h < 24; h++) { let s = 0; for (let j = 0; j < k; j++) s += a[(h + j) % 24] ?? 0; if (s < bs) { bs = s; bi = h; } } return [bi, bs / k]; };
+  const [ch, cv] = win(pr, 3), [th] = win(ls, 2);
+  if (pr.some((v) => v != null)) hb.insertAdjacentHTML("beforeend", `<p class="small" style="margin:0 0 8px">Cheapest <b>${fh(ch)}–${fh((ch + 3) % 24)}</b> (about ${pct(cv, 1)} against the day's average): buy then. Fewest listings <b>${fh(th)}–${fh((th + 2) % 24)}</b>: listing then meets the least competition. Your time; ${nf(T.hours.items)} items over ${T.hours.days} full days.</p>`);
+  chart(hb, { title: "Cheapest listing against the day's average, by hour", kind: "bar", x: hx, fmtX: fh, fmtY: (v) => pct(v, 1), ticksAt: [0, 4, 8, 12, 16, 20, 23], height: 150,
+    series: [{ name: "Price", values: pr, colorOf: (v) => (v < 0 ? "var(--series-1)" : "var(--series-2)") }] });
+  chart(hb, { title: "Units listed against the day's average, by hour", kind: "bar", x: hx, fmtX: fh, fmtY: (v) => pct(v, 0), ticksAt: [0, 4, 8, 12, 16, 20, 23], height: 150,
+    series: [{ name: "Listed", values: ls, colorOf: (v) => (v < 0 ? "var(--series-1)" : "var(--series-2)") }] });
+}
+</script>
+</body>
+</html>
